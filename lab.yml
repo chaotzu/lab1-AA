@@ -1,0 +1,36 @@
+name: Lab CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  grading:
+    name: Corrección automática
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Dart SDK
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Instalar dependencias
+        run: dart pub get
+
+      - name: Análisis estático (dart analyze)
+        run: dart analyze --fatal-infos
+
+      - name: Tests de corrección
+        run: dart test test/linear_search_test.dart test/binary_search_test.dart --reporter expanded
+
+      - name: Benchmark de complejidad
+        run: dart test test/complexity_benchmark_test.dart --reporter expanded --timeout 60s
+
+      - name: Demo de tablas de complejidad
+        run: dart run bin/main.dart
